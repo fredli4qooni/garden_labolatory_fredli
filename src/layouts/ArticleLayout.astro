@@ -1,0 +1,78 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Badge from "../components/Badge.astro";
+import TOC from "../components/TOC.astro";
+import ReadingProgress from "../components/ReadingProgress.astro";
+
+interface Props {
+  frontmatter: {
+    title: string;
+    status?: "seedling" | "budding" | "evergreen";
+    created: string | Date;
+    tags?: string[];
+  };
+  headings?: { depth: number; slug: string; text: string }[];
+  readTime?: number;
+}
+
+const { frontmatter, headings = [], readTime = 1 } = Astro.props;
+
+const formattedDate = new Date(frontmatter.created).toLocaleDateString(
+  "id-ID",
+  {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  },
+);
+
+const description = `Catatan ${frontmatter.status} di Digital Garden Lab.`;
+---
+
+<BaseLayout
+  title={`${frontmatter.title} | Digital Garden Lab`}
+  description={description}
+  type="article"
+>
+  <ReadingProgress />
+
+  <div class="flex flex-col md:flex-row md:justify-between md:gap-12 mt-10">
+    <article class="max-w-[680px] w-full">
+      <header class="mb-10 pb-8 border-b border-muted/20">
+        <h1
+          class="text-3xl sm:text-4xl font-extrabold text-text mb-4 leading-tight"
+        >
+          {frontmatter.title}
+        </h1>
+
+        <div
+          class="flex flex-wrap items-center gap-4 text-sm text-muted font-mono"
+        >
+          <time datetime={new Date(frontmatter.created).toISOString()}>
+            {formattedDate}
+          </time>
+
+          <span class="opacity-50">|</span>
+          <span>⏱️ {readTime} min read</span>
+
+          {
+            frontmatter.status && (
+              <>
+                <span class="opacity-50">|</span>
+                <Badge status={frontmatter.status} />
+              </>
+            )
+          }
+        </div>
+      </header>
+
+      <div
+        class="prose prose-lg dark:prose-invert prose-headings:font-bold prose-headings:scroll-mt-24 prose-a:text-accent hover:prose-a:text-accent/80 max-w-none"
+      >
+        <slot />
+      </div>
+    </article>
+
+    <TOC headings={headings} />
+  </div>
+</BaseLayout>

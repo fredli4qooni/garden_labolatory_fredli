@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const notes = await getCollection('garden');
+
+const nodes = notes.map(note => ({
+  id: note.id,
+  title: note.data.title,
+  status: note.data.status,
+  url: `/lab/${note.id}`
+}));
+
+const links: { source: string; target: string }[] = [];
+
+notes.forEach(sourceNote => {
+  const rawBody = sourceNote.body || '';
+  const wikiLinkRegex = /\[\[(.*?)\]\]/g;
+  let match;
+  
+  while ((match = wikiLinkRegex.exec(rawBody)) !== null) {
+    const targetSlug = match[1].toLowerCase().replace(/ /g, '-');
+    
+    if (nodes.find(n => n.id === targetSlug)) {
+      links.push({
+        source: sourceNote.id,
+        target: targetSlug
+      });
+    }
+  }
+});
+
+const graphData = JSON.stringify({ nodes, links });
+---
+
+<BaseLayout title="Knowledge Graph | Digital Garden Lab">
+  <div class="mt-10 mb-8 flex justify-between items-end">
+    <header>
+      <h1 class="text-4xl font-extrabold text-text mb-2">Knowledge Graph<span class="text-accent">_</span></h1>
+      <p class="text-muted">Visualisasi keterhubungan antar pemikiran di dalam laboratorium ini.</p>
+    </header>
+    <a href="/lab" class="text-sm font-mono text-accent hover:underline">&larr; Kembali ke Lab</a>
+  </div>
+
+  <div id="graph-container" class="w-full h-[600px] border border-muted/20 rounded-xl bg-surface overflow-hidden relative shadow-inner">
+    <div id="graph-tooltip" class="absolute hidden bg-text text-bg px-3 py-1.5 text-sm rounded shadow-lg pointer-events-none font-mono z-10 transition-opacity"></div>
+  </div>
+
+  <script is:inline id="graph-data" type="application/json" set:html={graphData}></script>
+
+  <script>
+    import * as d3 from 'd3';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const dataString = document.getElementById('graph-data')?.textContent;
+      if (!dataString) return;
+      
+      const data = JSON.parse(dataString);
+      const container = document.getElementById('graph-container');
+      const tooltip = document.getElementById('graph-tooltip');
+      
+      if (!container || !tooltip) return;
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      const colorScale = (status: string) => {
+        switch(status) {
+          case 'seedling': return '#27AE60';
+          case 'budding': return '#E67E22';
+          case 'evergreen': return '#2980B9';
+          default: return '#6C63FF';
+        }
+      };
+
+      const svg = d3.select('#graph-container')
+        .append('svg')
+        .attr('width', width)
+        .attr('height', height)
+        .call(d3.zoom().on('zoom', (event: any) => {
+          g.attr('transform', event.transform);
+        }) as any)
+        .append('g');
+
+      const g = svg.append('g');
+
+      const simulation = d3.forceSimulation(data.nodes)
+        .force('link', d3.forceLink(data.links).id((d: any) => d.id).distance(100))
+        .force('charge', d3.forceManyBody().strength(-300))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .force('collide', d3.forceCollide().radius(30));
+
+      const link = g.append('g')
+        .attr('stroke', '#A0A0C0')
+        .attr('stroke-opacity', 0.4)
+        .selectAll('line')
+        .data(data.links)
+        .join('line')
+        .attr('stroke-width', 1.5);
+
+      const node = g.append('g')
+        .attr('stroke', '#fff')
+        .attr('stroke-width', 2)
+        .selectAll('circle')
+        .data(data.nodes)
+        .join('circle')
+        .attr('r', 8)
+        .attr('fill', (d: any) => colorScale(d.status))
+        .style('cursor', 'pointer')
+        .call(drag(simulation) as any);
+
+      node.on('mouseover', (event: any, d: any) => {
+          d3.select(event.currentTarget).attr('r', 12).attr('stroke', '#6C63FF');
+          
+          const [x, y] = d3.pointer(event, container);
+          
+          tooltip.style.display = 'block';
+          tooltip.style.left = (x + 15) + 'px';
+          tooltip.style.top = (y - 15) + 'px';
+          
+          tooltip.style.whiteSpace = 'nowrap';
+          tooltip.innerHTML = d.title;
+        })
+        .on('mouseout', (event, d: any) => {
+          d3.select(event.currentTarget).attr('r', 8).attr('stroke', '#fff');
+          tooltip.style.display = 'none';
+        })
+        .on('click', (event, d: any) => {
+          window.location.href = d.url;
+        });
+
+      simulation.on('tick', () => {
+        link
+          .attr('x1', (d: any) => d.source.x)
+          .attr('y1', (d: any) => d.source.y)
+          .attr('x2', (d: any) => d.target.x)
+          .attr('y2', (d: any) => d.target.y);
+
+        node
+          .attr('cx', (d: any) => d.x)
+          .attr('cy', (d: any) => d.y);
+      });
+
+      function drag(sim: any) {
+        function dragstarted(event: any) {
+          if (!event.active) sim.alphaTarget(0.3).restart();
+          event.subject.fx = event.subject.x;
+          event.subject.fy = event.subject.y;
+        }
+        function dragged(event: any) {
+          event.subject.fx = event.x;
+          event.subject.fy = event.y;
+        }
+        function dragended(event: any) {
+          if (!event.active) sim.alphaTarget(0);
+          event.subject.fx = null;
+          event.subject.fy = null;
+        }
+        return d3.drag()
+          .on('start', dragstarted)
+          .on('drag', dragged)
+          .on('end', dragended);
+      }
+    });
+  </script>
+</BaseLayout>

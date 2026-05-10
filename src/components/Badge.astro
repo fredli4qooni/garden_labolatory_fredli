@@ -1,0 +1,32 @@
+---
+interface Props {
+  status: 'seedling' | 'budding' | 'evergreen';
+}
+
+const { status } = Astro.props;
+
+const statusConfig = {
+  seedling: {
+    icon: '🌱',
+    label: 'Seedling',
+    classes: 'bg-seedling/10 text-seedling border-seedling/20',
+  },
+  budding: {
+    icon: '🌿',
+    label: 'Budding',
+    classes: 'bg-budding/10 text-budding border-budding/20',
+  },
+  evergreen: {
+    icon: '🌳',
+    label: 'Evergreen',
+    classes: 'bg-evergreen/10 text-evergreen border-evergreen/20',
+  },
+};
+
+const current = statusConfig[status];
+---
+
+<span class={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${current.classes}`}>
+  <span aria-hidden="true">{current.icon}</span>
+  {current.label}
+</span>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const lastUpdated = "Mei 2026";
+---
+
+<BaseLayout title="Now | Digital Garden Lab">
+  <article class="mt-10">
+    <header class="mb-10">
+      <h1 class="text-4xl font-extrabold text-text mb-2">Now<span class="text-accent">_</span></h1>
+      <p class="text-sm font-mono text-muted italic">Terakhir diperbarui: {lastUpdated}</p>
+    </header>
+
+    <div class="prose prose-lg dark:prose-invert">
+      <p>
+        Terinspirasi oleh gerakan <a href="https://nownownow.com/about">/now</a> dari Derek Sivers, halaman ini menjelaskan apa yang sedang saya kerjakan dan pelajari saat ini.
+      </p>
+
+      <h3>Sedang Dikerjakan</h3>
+      <ul>
+        <li>Membangun <strong>Digital Garden Laboratory</strong> ini menggunakan Astro 5.x untuk menguji performa Content Layer terbaru.</li>
+        <li>Mengoptimalkan sistem <i>bidirectional linking</i> berbasis MDX untuk meningkatkan keterhubungan antar catatan riset.</li>
+      </ul>
+
+      <h3>Sedang Dipelajari</h3>
+      <ul>
+        <li>Mendalami arsitektur <i>Micro-frontends</i> untuk skala enterprise.</li>
+        <li>Eksperimen dengan integrasi AI/ML pada aplikasi berbasis web.</li>
+      </ul>
+
+      <h3>Membaca & Menyimak</h3>
+      <ul>
+        <li>Buku: <i>"Show Your Work"</i> oleh Austin Kleon.</li>
+        <li>Menyimak riset terbaru dari Maggie Appleton mengenai Digital Garden.</li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

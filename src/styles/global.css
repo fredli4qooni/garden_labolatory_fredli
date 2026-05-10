@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Lora', 'Georgia', serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', monospace;
+
+  --color-accent: #6C63FF;
+  --color-surface: #FFFFFF;
+  --color-bg: #F8F7FF;
+  --color-text: #1A1A2E;
+  --color-muted: #666688;
+  
+  --color-seedling: #27AE60;
+  --color-budding: #E67E22;
+  --color-evergreen: #2980B9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1A1A2E;
+    --color-surface: #22223B;
+    --color-text: #F8F7FF;
+    --color-muted: #A0A0C0;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.6; 
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+    line-height: 1.2; 
+  }
+}

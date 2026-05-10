@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Uses | Digital Garden Lab">
+  <article class="mt-10">
+    <header class="mb-10">
+      <h1 class="text-4xl font-extrabold text-text mb-4">Uses<span class="text-accent">_</span></h1>
+      <p class="text-lg text-muted">Daftar perangkat lunak, perangkat keras, dan alat yang saya gunakan untuk berpikir dan berkarya.</p>
+    </header>
+
+    <div class="prose prose-lg dark:prose-invert">
+      <h3>Development Stack</h3>
+      <ul>
+        <li><strong>Editor:</strong> VS Code dengan tema personal dan font <i>JetBrains Mono</i></li>
+        <li><strong>Framework:</strong> Astro, React, dan Tailwind CSS</li>
+        <li><strong>Notes:</strong> Obsidian untuk mengelola catatan dalam format Markdown sebelum dipublikasikan ke kebun ini</li>
+      </ul>
+
+      <h3>Hardware</h3>
+      <ul>
+        <li>MacBook Pro (M-Series) untuk pekerjaan utama.</li>
+        <li>Mechanical Keyboard dengan <i>brown switches</i> untuk kenyamanan menulis panjang.</li>
+        <li>Monitor eksternal 4K untuk ruang kerja yang luas.</li>
+      </ul>
+
+      <h3>Laboratory Tools</h3>
+      <ul>
+        <li><strong>Search:</strong> Pagefind untuk pencarian statis super cepat</li>
+        <li><strong>Analytics:</strong> Plausible (Privacy-first)</li>
+        <li><strong>Deployment:</strong> Vercel</li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

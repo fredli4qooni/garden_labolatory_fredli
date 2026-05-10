@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../../components/Badge.astro';
+
+const allNotes = await getCollection('garden');
+const sortedNotes = allNotes.sort((a, b) => b.data.created.valueOf() - a.data.created.valueOf());
+---
+
+<BaseLayout title="Laboratory | Digital Garden Lab" description="Kumpulan catatan riset, pemikiran mentah, dan eksperimen yang terus berkembang.">
+  <div class="mt-10 mb-20">
+    <header class="mb-16 border-b border-muted/20 pb-8">
+      <h1 class="text-4xl font-extrabold text-text mb-4">Laboratory<span class="text-accent">_</span></h1>
+      <p class="text-lg text-muted leading-relaxed">
+        Tempat di mana catatan riset, eksperimen kode, dan pengetahuan yang terus berkembang ditanam. 
+        Tulisan di sini berstatus dari 🌱 Seedling hingga 🌳 Evergreen.
+      </p>
+    </header>
+
+    <div class="flex flex-col gap-10">
+      {sortedNotes.map(note => (
+        <article class="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-6 group">
+          <time 
+            datetime={new Date(note.data.created).toISOString()} 
+            class="text-sm font-mono text-muted sm:min-w-[120px]"
+          >
+            {new Date(note.data.created).toLocaleDateString('id-ID', { 
+              year: 'numeric', 
+              month: 'short', 
+              day: 'numeric' 
+            })}
+          </time>
+          
+          <div class="flex flex-col items-start gap-2">
+            <a href={`/lab/${note.id}`} class="text-xl font-bold text-text group-hover:text-accent transition-colors">
+              {note.data.title}
+            </a>
+            <div class="flex items-center gap-3 mt-1">
+              <Badge status={note.data.status} />
+              
+              {note.data.tags && note.data.tags.length > 0 && (
+                <div class="flex gap-2 text-xs font-mono text-muted">
+                  {note.data.tags.map(tag => (
+                    <span>#{tag}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+      
+      {sortedNotes.length === 0 && (
+        <p class="text-muted italic">Belum ada catatan yang ditanam di kebun ini.</p>
+      )}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import Backlinks from '../../components/Backlinks.astro';
+
+export async function getStaticPaths() {
+  const gardenEntries = await getCollection('garden');
+  
+  return gardenEntries.map(entry => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const wordCount = entry.body ? entry.body.trim().split(/\s+/).length : 0;
+const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+---
+
+<ArticleLayout frontmatter={entry.data} headings={headings} readTime={readTimeMinutes}>
+  <Content />
+  
+  <Backlinks currentSlug={entry.id} currentTitle={entry.data.title} />
+</ArticleLayout>

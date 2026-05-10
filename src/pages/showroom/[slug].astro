@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from "astro:content";
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+
+export async function getStaticPaths() {
+  const projectEntries = await getCollection("showroom");
+  return projectEntries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const wordCount = entry.body ? entry.body.trim().split(/\s+/).length : 0;
+const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+---
+
+<ArticleLayout
+  frontmatter={{
+    title: entry.data.title,
+    created: entry.data.publishDate,
+    tags: entry.data.techStack,
+  }}
+  readTime={readTimeMinutes}
+>
+  <div class="flex gap-4 mb-8 not-prose">
+    {
+      entry.data.liveDemo && (
+        <a
+          href={entry.data.liveDemo}
+          target="_blank"
+          class="text-sm font-bold text-accent hover:underline"
+        >
+          Live Demo ↗
+        </a>
+      )
+    }
+    {
+      entry.data.githubRepo && (
+        <a
+          href={entry.data.githubRepo}
+          target="_blank"
+          class="text-sm font-bold text-muted hover:text-text"
+        >
+          Source Code
+        </a>
+      )
+    }
+  </div>
+
+  <Content />
+</ArticleLayout>

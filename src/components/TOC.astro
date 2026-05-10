@@ -1,0 +1,65 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{tocHeadings.length > 0 && (
+  <aside class="sticky top-10 w-[220px] hidden md:block shrink-0 h-fit self-start">
+    <h3 class="text-text font-bold mb-4 font-mono text-xs uppercase tracking-wider">
+      Table of Contents
+    </h3>
+    <nav>
+      <ul class="flex flex-col gap-2.5 border-l border-muted/20 pl-4 text-sm font-mono">
+        {tocHeadings.map((heading) => (
+          <li>
+            <a
+              href={`#${heading.slug}`}
+              class={`toc-link block text-muted hover:text-accent transition-colors line-clamp-2 ${heading.depth === 3 ? 'ml-3 text-xs' : ''}`}
+              data-slug={heading.slug}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+)}
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          document.querySelectorAll('.toc-link').forEach((link) => {
+            link.classList.remove('text-accent', 'font-bold');
+            link.classList.add('text-muted');
+          });
+
+          const activeLink = document.querySelector(`.toc-link[data-slug="${entry.target.id}"]`);
+          if (activeLink) {
+            activeLink.classList.remove('text-muted');
+            activeLink.classList.add('text-accent', 'font-bold');
+          }
+        }
+      });
+    }, {
+      rootMargin: '-100px 0px -66% 0px',
+      threshold: 1.0
+    });
+
+    document.querySelectorAll('.prose h2, .prose h3').forEach((heading) => {
+      observer.observe(heading);
+    });
+  });
+</script>

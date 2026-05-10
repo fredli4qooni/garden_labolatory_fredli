@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search | Digital Garden Lab">
+  <article class="mt-10 mb-20 min-h-[50vh]">
+    <header class="mb-10">
+      <h1 class="text-4xl font-extrabold text-text mb-4">Search<span class="text-accent">_</span></h1>
+      <p class="text-lg text-muted">Cari catatan, eksperimen, dan proyek di seluruh kebun digital ini.</p>
+    </header>
+
+    <div id="search" class="w-full"></div>
+  </article>
+
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', (event) => {
+      new PagefindUI({ 
+        element: "#search",
+        showSubResults: true,
+        showImages: false
+      });
+    });
+  </script>
+</BaseLayout>
